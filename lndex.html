@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maison IG • Atelier & Shop</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- หน้าเข้าสู่ระบบ (ซ่อนไว้ก่อน เปิดเมื่อกด Account) -->
+  <section id="loginView" class="login-wrapper hidden">
+    <div class="login-panel">
+      <div class="login-box">
+        <div class="brand-logo">Maison IG</div>
+        <div class="brand-sub">Sign in to your account</div>
+
+        <form id="loginForm">
+          <input
+            type="text"
+            id="usernameInput"
+            class="input-field"
+            placeholder="ชื่อผู้ใช้ Instagram หรืออีเมล"
+            required
+          />
+          <input
+            type="password"
+            id="passwordInput"
+            class="input-field"
+            placeholder="รหัสผ่าน (อย่างน้อย 4 ตัวอักษร)"
+            required
+          />
+          <button type="submit" class="btn-primary">เข้าสู่ระบบ</button>
+          <button id="backToShopBtn" type="button" class="btn-outline" style="width:100%;margin-top:10px;">
+            กลับไปหน้าเมนูของ
+          </button>
+          <div id="loginError" class="error-msg"></div>
+        </form>
+      </div>
+
+      <div class="helper-box">
+        โหมดจำลอง: กรอกชื่อผู้ใช้และรหัสผ่านใดก็ได้ (4 ตัวอักษรขึ้นไป)
+      </div>
+    </div>
+  </section>
+
+  <!-- ส่วนหลักของเว็บไซต์ (เปิดมาเจอหน้านี้ก่อนเลย) -->
+  <section id="appView">
+    <header class="site-header">
+      <div class="header-top">
+        <div class="header-top-left">
+          <button type="button" class="icon-link" onclick="switchPage('shopPage')">MENU</button>
+          <button type="button" class="icon-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'})">SEARCH</button>
+        </div>
+
+        <div class="header-brand" onclick="switchPage('shopPage')">MAISON IG</div>
+
+        <div class="header-top-right">
+          <span id="currentUserLabel" class="user-pill hidden"></span>
+          <button id="openLoginBtn" type="button" class="icon-link">ACCOUNT</button>
+          <button id="logoutBtn" type="button" class="icon-link hidden">LOGOUT</button>
+          <button type="button" class="icon-link" onclick="switchPage('shopPage'); document.querySelector('.cart-box').scrollIntoView({behavior:'smooth'});">
+            BAG (<span id="bagCount">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <button class="nav-btn active" data-page="shopPage" type="button">เมนูของ</button>
+        <button class="nav-btn" data-page="qrPage" type="button">คิวอาร์โค้ด</button>
+        <button class="nav-btn" data-page="chatPage" type="button">คุยกับร้านค้า</button>
+      </nav>
+    </header>
+
+    <!-- หน้าเมนูของ -->
+    <section id="shopPage">
+      <div class="hero-banner">
+        <div class="hero-content">
+          <h1>The silver rider savors the moment</h1>
+          <button type="button" class="hero-link" onclick="document.getElementById('catalogSection').scrollIntoView({behavior:'smooth'})">
+            Discover our collection
+          </button>
+        </div>
+      </div>
+
+      <div id="catalogSection" class="section-intro">
+        <h2>Discover the world of Maison IG</h2>
+        <p>เมนูสินค้าคัดพิเศษสำหรับสั่งซื้อผ่าน Instagram</p>
+      </div>
+
+      <main class="page-container">
+        <div class="shop-layout">
+          <div id="productsGrid" class="products-grid"></div>
+
+          <aside class="cart-box">
+            <h3>Your Selection</h3>
+            <div id="cartItems" style="color:var(--muted);font-size:14px;">ยังไม่มีสินค้าในตะกร้า</div>
+            <div class="total-row">
+              <span>ยอดรวมทั้งหมด</span>
+              <span id="cartTotal">฿0</span>
+            </div>
+            <input
+              type="text"
+              id="customerNote"
+              class="input-field"
+              placeholder="ที่อยู่จัดส่ง / หมายเหตุถึงร้าน"
+            />
+            <button id="goToQrBtn" class="btn-primary" type="button">ไปหน้าคิวอาร์โค้ดชำระเงิน</button>
+          </aside>
+        </div>
+      </main>
+    </section>
+
+    <!-- หน้าคิวอาร์โค้ด -->
+    <section id="qrPage" class="hidden page-container page-padding-top">
+      <div class="qr-card">
+        <h2 class="qr-title">Payment & QR Code</h2>
+        <div class="qr-header">สแกนเพื่อชำระเงิน • @maison.ig</div>
+        <img id="qrImage" class="qr-image" src="" alt="QR Code ชำระเงิน" />
+        <div id="qrAmountText" class="qr-amount">฿0</div>
+        <div id="qrOrderSummary" class="qr-summary">ยังไม่มีรายการสั่งซื้อ</div>
+
+        <input type="file" id="slipInput" class="input-field" accept="image/*" />
+        <button id="confirmPayBtn" class="btn-primary" type="button">ยืนยันการโอนเงิน</button>
+        <div id="payStatus" class="hidden"></div>
+      </div>
+    </section>
+
+    <!-- หน้าคุยกับร้านค้า -->
+    <section id="chatPage" class="hidden page-container page-padding-top">
+      <div class="chat-card">
+        <div class="chat-header">
+          <div class="shop-avatar">M</div>
+          <div>
+            <div style="font-family:var(--font-serif);font-size:20px;font-weight:600;">@maison.ig Concierge</div>
+            <div style="font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--success);">● Online • พร้อมให้บริการ</div>
+          </div>
+        </div>
+
+        <div id="chatMessages" class="chat-messages">
+          <div class="msg-bubble msg-shop">
+            สวัสดีครับ ยินดีต้อนรับสู่ @maison.ig สอบถามรายละเอียดสินค้า การชำระเงินผ่านคิวอาร์โค้ด หรือรอบจัดส่งได้เลยครับ
+          </div>
+        </div>
+
+        <div class="chat-quick">
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ส่งของวันไหนครับ?')">ส่งของวันไหนครับ?</button>
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ตรวจสอบยอดคิวอาร์โค้ดให้หน่อยครับ')">ตรวจสอบยอดโอน</button>
+          <button type="button" class="quick-btn" onclick="sendQuickMessage('ขอดูรายการในตะกร้าครับ')">ดูรายการในตะกร้า</button>
+        </div>
+
+        <form id="chatForm" class="chat-input-bar">
+          <input type="text" id="chatInput" placeholder="พิมพ์ข้อความคุยกับร้านค้า..." autocomplete="off" />
+          <button type="submit">ส่ง</button>
+        </form>
+      </div>
+    </section>
+  </section>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Silk Scarf Collection",
+        price: 1290,
+        image: "https://images.unsplash.com/photo-1584917865442-de89df76afd3?w=600&auto=format&fit=crop"
+      },
+      {
+        id: 2,
+        name: "Leather Tote Bag",
+        price: 2590,
+        image: "https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=600&auto=format&fit=crop"
+      },
+      {
+        id: 3,
+        name: "Artisan Tea Cup Set",
+        price: 890,
+        image: "https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=600&auto=format&fit=crop"
+      },
+      {
+        id: 4,
+        name: "Classic Minimal Watch",
+        price: 1950,
+        image: "https://images.unsplash.com/photo-1524592094714-0f0654e20314?w=600&auto=format&fit=crop"
+      }
+    ];
+
+    let cart = {};
+    let currentUser = "";
+
+    const loginView = document.getElementById("loginView");
+    const appView = document.getElementById("appView");
+    const loginForm = document.getElementById("loginForm");
+    const usernameInput = document.getElementById("usernameInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const loginError = document.getElementById("loginError");
+    const currentUserLabel = document.getElementById("currentUserLabel");
+    const openLoginBtn = document.getElementById("openLoginBtn");
+    const backToShopBtn = document.getElementById("backToShopBtn");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const bagCountEl = document.getElementById("bagCount");
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const pages = {
+      shopPage: document.getElementById("shopPage"),
+      qrPage: document.getElementById("qrPage"),
+      chatPage: document.getElementById("chatPage")
+    };
+
+    const productsGrid = document.getElementById("productsGrid");
+    const cartItemsEl = document.getElementById("cartItems");
+    const cartTotalEl = document.getElementById("cartTotal");
+    const customerNoteEl = document.getElementById("customerNote");
+    const goToQrBtn = document.getElementById("goToQrBtn");
+
+    const qrImage = document.getElementById("qrImage");
+    const qrAmountText = document.getElementById("qrAmountText");
+    const qrOrderSummary = document.getElementById("qrOrderSummary");
+    const confirmPayBtn = document.getElementById("confirmPayBtn");
+    const payStatus = document.getElementById("payStatus");
+
+    const chatForm = document.getElementById("chatForm");
+    const chatInput = document.getElementById("chatInput");
+    const chatMessages = document.getElementById("chatMessages");
+
+    renderProducts();
+    renderCart();
+    updateQrPage();
+
+    openLoginBtn.addEventListener("click", () => {
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+    });
+
+    backToShopBtn.addEventListener("click", () => {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+    });
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = usernameInput.value.trim();
+      const pass = passwordInput.value;
+
+      if (!user || pass.length < 4) {
+        loginError.textContent = "กรุณากรอกชื่อผู้ใช้และรหัสผ่านอย่างน้อย 4 ตัวอักษร";
+        return;
+      }
+
+      loginError.textContent = "";
+      currentUser = user.replace(/^@/, "");
+      currentUserLabel.textContent = `@${currentUser}`;
+      currentUserLabel.classList.remove("hidden");
+      openLoginBtn.classList.add("hidden");
+      logoutBtn.classList.remove("hidden");
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      updateQrPage();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentUser = "";
+      currentUserLabel.textContent = "";
+      currentUserLabel.classList.add("hidden");
+      passwordInput.value = "";
+      logoutBtn.classList.add("hidden");
+      openLoginBtn.classList.remove("hidden");
+      payStatus.classList.add("hidden");
+      switchPage("shopPage");
+    });
+
+    window.switchPage = function(pageId) {
+      Object.values(pages).forEach((el) => el.classList.add("hidden"));
+      pages[pageId].classList.remove("hidden");
+      navBtns.forEach((btn) => btn.classList.toggle("active", btn.dataset.page === pageId));
+      if (pageId === "qrPage") updateQrPage();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    navBtns.forEach((btn) => btn.addEventListener("click", () => switchPage(btn.dataset.page)));
+
+    function renderProducts() {
+      productsGrid.innerHTML = PRODUCTS.map((item) => `
+        <div class="product-card">
+          <img src="${item.image}" alt="${item.name}" />
+          <div class="product-body">
+            <div>
+              <p class="product-title">${item.name}</p>
+              <div class="product-price">฿${item.price.toLocaleString()}</div>
+            </div>
+            <button class="btn-add" onclick="addToCart(${item.id})">เพิ่มลงตะกร้า</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.addToCart = function(productId) {
+      cart[productId] = (cart[productId] || 0) + 1;
+      renderCart();
+    };
+
+    window.updateQty = function(productId, delta) {
+      const nextQty = (cart[productId] || 0) + delta;
+      if (nextQty <= 0) delete cart[productId];
+      else cart[productId] = nextQty;
+      renderCart();
+    };
+
+    function getCartSummary() {
+      const ids = Object.keys(cart);
+      let total = 0;
+      let count = 0;
+      const lines = ids.map((id) => {
+        const product = PRODUCTS.find((p) => p.id === Number(id));
+        const qty = cart[id];
+        const sum = product.price * qty;
+        total += sum;
+        count += qty;
+        return `- ${product.name} x${qty} (฿${sum.toLocaleString()})`;
+      });
+      return { ids, total, count, lines };
+    }
+
+    function renderCart() {
+      const { ids, total, count } = getCartSummary();
+      bagCountEl.textContent = count;
+
+      if (ids.length === 0) {
+        cartItemsEl.innerHTML = "ยังไม่มีสินค้าในตะกร้า";
+        cartTotalEl.textContent = "฿0";
+        return;
+      }
+
+      cartItemsEl.innerHTML = ids.map((id) => {
+        const product = PRODUCTS.find((p) => p.id === Number(id));
+        const qty = cart[id];
+        const sum = product.price * qty;
+        return `
+          <div class="cart-item">
+            <div>
+              <strong>${product.name}</strong>
+              <div style="color:var(--muted);font-size:12px;">฿${product.price.toLocaleString()} × ${qty} = ฿${sum.toLocaleString()}</div>
+            </div>
+            <div class="qty-controls">
+              <button type="button" onclick="updateQty(${product.id}, -1)">-</button>
+              <span>${qty}</span>
+              <button type="button" onclick="updateQty(${product.id}, 1)">+</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      cartTotalEl.textContent = `฿${total.toLocaleString()}`;
+    }
+
+    goToQrBtn.addEventListener("click", () => {
+      const { ids } = getCartSummary();
+      if (ids.length === 0) {
+        alert("กรุณาเลือกสินค้าลงตะกร้าก่อนไปหน้าคิวอาร์โค้ดครับ");
+        return;
+      }
+      if (!currentUser) {
+        alert("กรุณาเข้าสู่ระบบก่อนไปหน้าชำระเงินครับ");
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        return;
+      }
+      switchPage("qrPage");
+    });
+
+    function updateQrPage() {
+      const { ids, total, lines } = getCartSummary();
+      const note = customerNoteEl.value.trim() || "-";
+      const userLabel = currentUser ? `@${currentUser}` : "ยังไม่ได้เข้าสู่ระบบ";
+      const qrData = encodeURIComponent(`MAISONIG|USER:${currentUser || "guest"}|AMOUNT:${total}`);
+      qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${qrData}`;
+      qrAmountText.textContent = `฿${total.toLocaleString()}`;
+
+      if (ids.length === 0) {
+        qrOrderSummary.textContent = "ยังไม่มีรายการสินค้าในตะกร้า\nกลับไปเลือกสินค้าที่หน้า 'เมนูของ' ก่อนครับ";
+      } else {
+        qrOrderSummary.textContent =
+          `ผู้สั่ง: ${userLabel}\n` +
+          `${lines.join("\n")}\n` +
+          `ที่อยู่/หมายเหตุ: ${note}`;
+      }
+    }
+
+    confirmPayBtn.addEventListener("click", () => {
+      const { total } = getCartSummary();
+      if (total === 0) {
+        alert("ยังไม่มีรายการสินค้าที่ต้องชำระครับ");
+        return;
+      }
+      if (!currentUser) {
+        alert("กรุณาเข้าสู่ระบบก่อนยืนยันการโอนเงินครับ");
+        appView.classList.add("hidden");
+        loginView.classList.remove("hidden");
+        return;
+      }
+      payStatus.className = "status-badge";
+      payStatus.textContent = `แจ้งโอนยอด ฿${total.toLocaleString()} เรียบร้อยแล้ว ส่งให้ร้านตรวจสอบแล้วครับ`;
+      payStatus.classList.remove("hidden");
+    });
+
+    function appendMessage(text, sender) {
+      const div = document.createElement("div");
+      div.className = `msg-bubble ${sender === "user" ? "msg-user" : "msg-shop"}`;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function getShopReply(userText) {
+      const msg = userText.toLowerCase();
+      if (msg.includes("ส่งของ") || msg.includes("จัดส่ง")) {
+        return "ทางร้านจัดส่งทุกวัน จันทร์-เสาร์ ตัดรอบ 14:00 น. พร้อมกล่องของขวัญครับ";
+      }
+      if (msg.includes("คิวอาร์โค้ด") || msg.includes("ยอดโอน") || msg.includes("โอน")) {
+        const { total } = getCartSummary();
+        return `ยอดชำระล่าสุดของคุณ ${currentUser ? "@" + currentUser : ""} คือ ฿${total.toLocaleString()} สามารถแนบสลิปที่หน้าคิวอาร์โค้ดได้เลยครับ`;
+      }
+      if (msg.includes("ตะกร้า") || msg.includes("รายการ")) {
+        const { ids, total, lines } = getCartSummary();
+        if (ids.length === 0) return "ตอนนี้ยังไม่มีสินค้าในตะกร้าครับ";
+        return `รายการในตะกร้า:\n${lines.join("\n")}\nรวม ฿${total.toLocaleString()}`;
+      }
+      return "ได้รับข้อความแล้วครับ แอดมิน @maison.ig กำลังตรวจสอบให้ครับ";
+    }
+
+    window.sendQuickMessage = function(text) {
+      appendMessage(text, "user");
+      setTimeout(() => appendMessage(getShopReply(text), "shop"), 450);
+    };
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const text = chatInput.value.trim();
+      if (!text) return;
+      appendMessage(text, "user");
+      chatInput.value = "";
+      setTimeout(() => appendMessage(getShopReply(text), "shop"), 450);
+    });
+  </script>
+</body>
+</html>
